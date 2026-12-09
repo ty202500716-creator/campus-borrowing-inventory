@@ -1,0 +1,13 @@
+{
+  "name": "ces",
+  "version": "1.0.0",
+  "description": "A web system for Western Mindanao State University where students and staff request campus equipment and an Admin approves requests, releases equipment (with photo documentation) and confirms returns.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}

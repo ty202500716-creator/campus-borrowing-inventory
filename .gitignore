@@ -1,0 +1,30 @@
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Logs
+*.log
+
+# Build outputs
+client/dist/
+server/dist/
+**/build/
+
+# Uploaded documents and equipment files
+server/uploads/documentation/*
+server/uploads/equipment/*
+!server/uploads/documentation/.gitkeep
+!server/uploads/equipment/.gitkeep
+
+# Private keys
+*.pem
+*.key

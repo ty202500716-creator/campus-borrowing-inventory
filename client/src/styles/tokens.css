@@ -1,0 +1,97 @@
+/* Design tokens: the single source of truth for colour, spacing, type and elevation. */
+:root {
+  --color-primary: #b3541e;
+  --color-primary-hover: #8c4218;
+  --color-primary-light: #fde3d2;
+  --color-primary-container: #fde3d2;
+  --color-on-primary-container: #7a340c;
+  --color-secondary: #8c4218;
+  --color-secondary-container: #fad4bc;
+  --color-tertiary: #6d5624;
+  --color-tertiary-container: #f7dfaa;
+  --color-sidebar: var(--color-primary);
+  --color-sidebar-text: #ffffff;
+  --color-sidebar-muted: #ffffff;
+  --color-sidebar-active: var(--color-primary-container);
+  --color-sidebar-active-text: var(--color-on-primary-container);
+  --color-sidebar-hover: var(--color-primary-hover);
+  --color-logo-background: #1f1916;
+  --color-danger-button: #b42318;
+  --color-danger-button-hover: #8f1c12;
+  --color-placeholder: #6b6f75;
+  --color-logo-accent: var(--color-primary);
+  --color-graphite-hover: #3f322d;
+  --color-border-hover: #bda89b;
+  --color-home-hover-surface: #f7f1ed;
+  --color-home-image-bg: #f7f1ed;
+  --color-home-image-muted: #6b6f75;
+  --color-home-empty-muted: #6b6f75;
+  --color-home-available: #1f5c38;
+  --color-home-unavailable: #854d0e;
+  --color-home-step-bg: var(--color-primary-container);
+  --color-home-feature-bg: #f7f1ed;
+  --color-home-footer-muted: #d4d5d6;
+  --color-home-logo-border: #5b514c;
+  --color-home-footer-copy: #d5c4ba;
+  --color-home-equipment-hover-border: #b3541e;
+  --color-sidebar-overlay: rgba(31, 25, 22, 0.94);
+  --color-sidebar-overlay-mid: rgba(31, 25, 22, 0.88);
+  --color-sidebar-overlay-soft: rgba(31, 25, 22, 0.95);
+  --color-sidebar-panel: rgba(63, 50, 45, 0.78);
+  --color-primary-wash: rgba(179, 84, 30, 0.12);
+  --color-focus-shadow: rgba(179, 84, 30, 0.18);
+  --color-hover-surface: #f7f1ed;
+  --color-home-icon-bg: #f7f1ed;
+
+  --crimson: var(--color-primary);
+  --crimson-dark: var(--color-primary-hover);
+  --crimson-50: var(--color-primary-light);
+  --crimson-100: var(--color-secondary-container);
+  --white: #ffffff;
+  --bg: #fdf9f7;
+  --surface: #ffffff;
+  --surface-container: #f7f1ed;
+  --text: #1f1916;
+  --text-2: #52443c;
+  --text-3: var(--color-placeholder);
+  --border: #d5c4ba;
+  --border-strong: #7c6a60;
+
+  --success: #1f5c38;
+  --color-success-hover: #176237;
+  --success-bg: #e2f0e6;
+  --warning: #854d0e;
+  --warning-bg: #fef3c7;
+  --error: #ba1a1a;
+  --error-bg: #ffdad6;
+  --info: #1e4e8c;
+  --info-bg: #e0ecf8;
+  --neutral: #5c6066;
+  --neutral-bg: #eeece8;
+  --danger-border: #efc2be;
+  --success-border: #bfe3cc;
+  --warning-border: #f1dca0;
+  --error-border: #f3c6c2;
+  --info-border: #c7d9f3;
+
+  --font: 'Radio Canada Big', system-ui, sans-serif;
+  --font-body: var(--font);
+  --font-display: 'Jost', system-ui, sans-serif;
+  --font-mono: 'Red Hat Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-md: 0.9375rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.5rem;
+
+  --r-sm: 6px;
+  --r-md: 12px;
+  --r-lg: 16px;
+
+  --shadow-sm: 0 1px 2px rgba(31, 25, 22, 0.06);
+  --shadow-md: 0 4px 14px rgba(31, 25, 22, 0.08);
+  --shadow-lg: 0 18px 48px rgba(31, 25, 22, 0.22);
+
+  --sidebar-w: 256px;
+  --topbar-h: 60px;
+}
