@@ -1,4 +1,4 @@
-import { ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function AuthLayout({ children, wide }) {
@@ -21,7 +21,7 @@ export default function AuthLayout({ children, wide }) {
       </div>
       <div className="auth-main">
         <div className={`auth-card ${wide ? 'wide' : ''}`}>
-          <Link to="/" className="auth-home-link"><ArrowLeft size={16} /> Back to Home</Link>
+          <Link to="/" className="auth-home-link">Home</Link>
           <div className="auth-mobile-brand">
             <div className="brand-logo" aria-hidden="true">
               <img src="/campus-equipment-logo.png" alt="" />

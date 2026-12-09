@@ -25,7 +25,7 @@ export default function MyBorrowings() {
   const detailNavigation = useDetailNavigation(filters);
   const { values } = filters; const tab = values.tab;
   const [tick, setTick] = useState(0);
-  const changed = () => { setTick((t) => t + 1); window.dispatchEvent(new Event('counts:refresh')); };
+  const changed = () => setTick((t) => t + 1);
   const tabs = [{ value: 'requests', label: 'My Requests' }, { value: 'active', label: 'Active Borrowings' }, { value: 'history', label: 'Borrowing History' }];
 
   return (

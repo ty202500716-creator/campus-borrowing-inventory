@@ -9,12 +9,12 @@
   --color-secondary-container: #fad4bc;
   --color-tertiary: #6d5624;
   --color-tertiary-container: #f7dfaa;
-  --color-sidebar: var(--color-primary);
-  --color-sidebar-text: #ffffff;
-  --color-sidebar-muted: #ffffff;
-  --color-sidebar-active: var(--color-primary-container);
-  --color-sidebar-active-text: var(--color-on-primary-container);
-  --color-sidebar-hover: var(--color-primary-hover);
+  --color-sidebar: #ffffff;
+  --color-sidebar-text: var(--text);
+  --color-sidebar-muted: var(--text-2);
+  --color-sidebar-active: var(--color-primary);
+  --color-sidebar-active-text: #ffffff;
+  --color-sidebar-hover: var(--color-home-hover-surface);
   --color-logo-background: #1f1916;
   --color-danger-button: #b42318;
   --color-danger-button-hover: #8f1c12;

@@ -32,7 +32,15 @@ export default function EquipmentManagement() {
     if (form?.returnToDetails && !values.equipment) setForm(null);
   }, [form?.returnToDetails, values.equipment]);
   const loadCategories = () => get('/categories', { include_inactive: 1 }).then((r) => setCategories(r.data)).catch(() => {});
-  useEffect(() => { loadCategories(); get('/equipment/brands').then((r) => setBrands(r.data)).catch(() => {}); }, []);
+  useEffect(() => {
+    const loadReferenceData = () => {
+      loadCategories();
+      get('/equipment/brands').then((r) => setBrands(r.data)).catch(() => {});
+    };
+    loadReferenceData();
+    window.addEventListener('data:refresh', loadReferenceData);
+    return () => window.removeEventListener('data:refresh', loadReferenceData);
+  }, []);
 
   const tab = values.tab;
   const tabs = [{ value: 'catalog', label: 'Equipment Catalog' }, { value: 'categories', label: 'Categories' }, { value: 'inventory', label: 'Inventory Monitoring' }];

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  ArrowLeft, Eye, EyeOff, LogIn, LockKeyhole, Mail,
+  Eye, EyeOff, LogIn, LockKeyhole, Mail,
 } from 'lucide-react';
 import { Alert, Field, Spinner } from '../../components/ui.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -46,7 +46,7 @@ export default function Login() {
             </span>
           </Link>
           <nav className="login-nav" aria-label="Login navigation">
-            <Link to="/" className="login-home-link"><ArrowLeft size={15} /> Home</Link>
+            <Link to="/" className="login-home-link">Home</Link>
             <Link to={`/register${loc.search}`} className="login-register-link">Register</Link>
           </nav>
         </header>

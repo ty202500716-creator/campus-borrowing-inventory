@@ -11,6 +11,20 @@ export const tokenStore = {
 
 export const api = axios.create({ baseURL: `${base}/api`, timeout: 30000 });
 
+const dataRefreshChannel = typeof window !== 'undefined' && typeof BroadcastChannel !== 'undefined'
+  ? new BroadcastChannel('ces-data-refresh')
+  : null;
+
+if (dataRefreshChannel) {
+  dataRefreshChannel.addEventListener('message', () => window.dispatchEvent(new Event('data:refresh')));
+}
+
+function announceDataRefresh() {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new Event('data:refresh'));
+  dataRefreshChannel?.postMessage('refresh');
+}
+
 api.interceptors.request.use((config) => {
   const t = tokenStore.get();
   if (t) config.headers.Authorization = `Bearer ${t}`;
@@ -18,7 +32,10 @@ api.interceptors.request.use((config) => {
 });
 
 api.interceptors.response.use(
-  (r) => r,
+  (r) => {
+    if (['post', 'put', 'patch', 'delete'].includes(r.config?.method?.toLowerCase())) announceDataRefresh();
+    return r;
+  },
   (err) => {
     const status = err.response?.status;
     const data = err.response?.data;

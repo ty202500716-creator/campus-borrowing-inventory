@@ -28,7 +28,14 @@ export default function Accounts() {
   const [departments, setDepartments] = useState([]);
 
   const loadSummary = () => get('/users/summary').then(setSummary).catch(() => {});
-  useEffect(() => { loadSummary(); get('/colleges').then((r) => setColleges(r.data)).catch(() => {}); get('/users/departments').then((r) => setDepartments(r.data)).catch(() => {}); }, []);
+  useEffect(() => {
+    const refreshSummary = () => loadSummary();
+    loadSummary();
+    get('/colleges').then((r) => setColleges(r.data)).catch(() => {});
+    get('/users/departments').then((r) => setDepartments(r.data)).catch(() => {});
+    window.addEventListener('data:refresh', refreshSummary);
+    return () => window.removeEventListener('data:refresh', refreshSummary);
+  }, []);
   useEffect(() => {
     if (!values.college_id) { setPrograms([]); return; }
     get(`/colleges/${values.college_id}/programs`).then((r) => setPrograms(r.data)).catch(() => {});
@@ -44,7 +51,7 @@ export default function Accounts() {
     ...(values.tab !== 'students' ? [{ key: 'department', label: 'Department', all: 'All departments', options: departments.map((d) => ({ value: d, label: d })) }] : []),
   ], [values.tab, values.college_id, colleges, programs, departments]);
 
-  const changed = () => { list.reload(); loadSummary(); window.dispatchEvent(new Event('counts:refresh')); };
+  const changed = () => list.reload();
   const quick = async (e, u, action) => {
     e.stopPropagation();
     if (action === 'approve') {
@@ -52,7 +59,7 @@ export default function Accounts() {
     } else openAction(u, action);
   };
   const [actionFor, setActionFor] = useState(null);
-  const openAction = (u, action) => setActionFor({ u, action });
+  const openAction = (u, action, refreshRecord) => setActionFor({ u, action, refreshRecord });
 
   const cols = [
     { key: 'name', label: 'Name', render: (u) => (
@@ -87,7 +94,15 @@ export default function Accounts() {
         <Pagination page={page} totalPages={list.totalPages} total={list.total} limit={10} onPage={filters.setPage} />
       </div>
       {values.user && <AccountDrawer id={values.user} onClose={() => detailNavigation.close('user')} onAction={openAction} />}
-      {actionFor && <ActionModal {...actionFor} onClose={() => setActionFor(null)} onDone={() => { setActionFor(null); changed(); }} />}
+      {actionFor && <ActionModal
+        {...actionFor}
+        onClose={() => setActionFor(null)}
+        onDone={() => {
+          actionFor.refreshRecord?.();
+          setActionFor(null);
+          changed();
+        }}
+      />}
     </>
   );
 }
@@ -113,10 +128,10 @@ function AccountDrawer({ id, onClose, onAction }) {
             ['Total requests', u.total_requests], ['Active borrowings', u.active_borrowings]]} />
           <div className="form-actions" style={{ justifyContent: 'flex-start' }}>
             {!u.is_archived && u.account_status === 'pending' && (<>
-              <button className="btn btn-success" onClick={() => onAction(u, 'approve')}><Check size={16} /> Approve</button>
-              <button className="btn btn-danger-outline" onClick={() => onAction(u, 'reject')}><X size={16} /> Reject</button></>)}
-            {!u.is_archived && u.account_status === 'active' && <button className="btn btn-secondary" onClick={() => onAction(u, 'suspend')}><Pause size={16} /> Suspend</button>}
-            {!u.is_archived && u.account_status === 'suspended' && <button className="btn btn-secondary" onClick={() => onAction(u, 'reactivate')}><Play size={16} /> Reactivate</button>}
+              <button className="btn btn-success" onClick={() => onAction(u, 'approve', reload)}><Check size={16} /> Approve</button>
+              <button className="btn btn-danger-outline" onClick={() => onAction(u, 'reject', reload)}><X size={16} /> Reject</button></>)}
+            {!u.is_archived && u.account_status === 'active' && <button className="btn btn-secondary" onClick={() => onAction(u, 'suspend', reload)}><Pause size={16} /> Suspend</button>}
+            {!u.is_archived && u.account_status === 'suspended' && <button className="btn btn-secondary" onClick={() => onAction(u, 'reactivate', reload)}><Play size={16} /> Reactivate</button>}
             <button className="btn btn-ghost" onClick={reload}>Refresh</button>
           </div>
         </div>)}

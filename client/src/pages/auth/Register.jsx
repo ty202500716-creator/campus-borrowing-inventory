@@ -53,7 +53,7 @@ function RegisterPage({ children, loginHref }) {
           <span><strong>Campus Equipment</strong><small>Borrowing and Inventory System</small></span>
         </Link>
         <nav className="register-nav" aria-label="Registration navigation">
-          <Link to="/" className="register-home-link"><ArrowLeft size={15} /> Home</Link>
+          <Link to="/" className="register-home-link">Home</Link>
           <span>Already registered?</span><Link to={loginHref} className="register-login-link">Sign in</Link>
         </nav>
       </div></header>
@@ -81,27 +81,69 @@ export default function Register({ kind }) {
   const [step, setStep] = useState(1);
   const [form, setForm] = useState(empty);
   const [colleges, setColleges] = useState([]);
+  const [collegesLoading, setCollegesLoading] = useState(true);
+  const [collegesError, setCollegesError] = useState('');
+  const [collegesRetry, setCollegesRetry] = useState(0);
   const [programs, setPrograms] = useState([]);
+  const [programsLoading, setProgramsLoading] = useState(false);
+  const [programsError, setProgramsError] = useState('');
+  const [programsRetry, setProgramsRetry] = useState(0);
   const [errors, setErrors] = useState({});
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  useEffect(() => { get('/colleges').then((r) => setColleges(r.data)).catch((e) => setError(e.message)); }, []);
+  useEffect(() => {
+    let active = true;
+    setCollegesLoading(true);
+    setCollegesError('');
+    get('/colleges')
+      .then((r) => { if (active) setColleges(r.data); })
+      .catch((e) => {
+        if (active) {
+          setColleges([]);
+          setCollegesError(e.message);
+        }
+      })
+      .finally(() => { if (active) setCollegesLoading(false); });
+    return () => { active = false; };
+  }, [collegesRetry]);
   useEffect(() => {
     setForm(empty); setStep(1); setErrors({}); setError('');
   }, [kind]);
   useEffect(() => {
+    let active = true;
     setPrograms([]);
-    if (!isStudent || !form.college_id) return;
-    get(`/colleges/${form.college_id}/programs`).then((r) => setPrograms(r.data)).catch((e) => setError(e.message));
-  }, [form.college_id, isStudent]);
+    setProgramsError('');
+    if (!isStudent || !form.college_id) {
+      setProgramsLoading(false);
+      return () => { active = false; };
+    }
+    setProgramsLoading(true);
+    get(`/colleges/${form.college_id}/programs`)
+      .then((r) => { if (active) setPrograms(r.data); })
+      .catch((e) => {
+        if (active) {
+          setPrograms([]);
+          setProgramsError(e.message);
+        }
+      })
+      .finally(() => { if (active) setProgramsLoading(false); });
+    return () => { active = false; };
+  }, [form.college_id, isStudent, programsRetry]);
 
-  const on = (key) => (e) => setForm((current) => ({
-    ...current, [key]: e.target.value,
-    ...(key === 'college_id' ? { program_id: '' } : {}),
-  }));
+  const on = (key) => (e) => {
+    const value = e.target.value;
+    if (key === 'college_id') {
+      setPrograms([]);
+      setProgramsError('');
+    }
+    setForm((current) => ({
+      ...current, [key]: value,
+      ...(key === 'college_id' ? { program_id: '' } : {}),
+    }));
+  };
   const onPhone = (e) => setForm((current) => ({ ...current, phone_number: e.target.value.replace(/\D/g, '').slice(0, 10) }));
 
   const validateStep = () => {
@@ -114,10 +156,14 @@ export default function Register({ kind }) {
       else if (!form.email.trim().toLowerCase().endsWith('@school.edu.ph')) next.email = 'Use your school email address ending in @school.edu.ph.';
       if (!/^9\d{9}$/.test(form.phone_number)) next.phone_number = 'Enter exactly 10 digits starting with 9.';
     } else if (step === 2) {
-      if (!form.college_id) next.college_id = 'College is required.';
+      if (collegesLoading) next.college_id = 'Wait for college options to finish loading.';
+      else if (collegesError) next.college_id = 'Reload college options before continuing.';
+      else if (!form.college_id) next.college_id = 'College is required.';
       if (isStudent) {
         if (!form.student_number.trim()) next.student_number = 'Student number is required.';
-        if (!form.program_id) next.program_id = 'Program is required.';
+        if (programsLoading) next.program_id = 'Wait for program options to finish loading.';
+        else if (programsError) next.program_id = 'Reload program options before continuing.';
+        else if (!form.program_id) next.program_id = 'Program is required.';
         if (!form.year_level) next.year_level = 'Year level is required.';
       } else {
         if (!form.staff_number.trim()) next.staff_number = 'Staff / Employee number is required.';
@@ -204,6 +250,14 @@ export default function Register({ kind }) {
           </div>
           <form className="register-card" onSubmit={submit} noValidate>
             {error && <Alert tone="error">{error}</Alert>}
+            {collegesError && <Alert tone="error">
+              Couldn't load college options: {collegesError}
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => setCollegesRetry((count) => count + 1)}>Try again</button>
+            </Alert>}
+            {isStudent && programsError && <Alert tone="error">
+              Couldn't load program options: {programsError}
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => setProgramsRetry((count) => count + 1)}>Try again</button>
+            </Alert>}
             <div className="register-card-top"><span className="register-role-badge">{isStudent ? 'Student access' : 'Staff access'}</span>
               <p>Step {step} of 3 – {stepLabels[step - 1]}</p></div>
 
@@ -243,14 +297,14 @@ export default function Register({ kind }) {
                     <input id="r-idno" className="input register-input" value={isStudent ? form.student_number : form.staff_number}
                       onChange={on(isStudent ? 'student_number' : 'staff_number')} maxLength={40} required /></RegistrationField>
                   <RegistrationField icon={Building2} label="College" required error={errors.college_id} htmlFor="r-college">
-                    <select id="r-college" className="select register-input" value={form.college_id} onChange={on('college_id')} required>
-                      <option value="">Select college</option>{colleges.map((c) => <option key={c.college_id} value={c.college_id}>{c.college_name}</option>)}
+                    <select id="r-college" className="select register-input" value={form.college_id} onChange={on('college_id')} disabled={collegesLoading || Boolean(collegesError)} required>
+                      <option value="">{collegesLoading ? 'Loading colleges…' : collegesError ? 'College options unavailable' : 'Select college'}</option>{colleges.map((c) => <option key={c.college_id} value={c.college_id}>{c.college_name}</option>)}
                       {!isStudent && <option value={NON_ACADEMIC}>Non-academic office</option>}</select></RegistrationField>
                   {isStudent ? (
                     <>
-                      <RegistrationField icon={GraduationCap} label="Program" required error={errors.program_id} hint={!form.college_id ? 'Select a college first.' : undefined} htmlFor="r-program">
-                        <select id="r-program" className="select register-input" value={form.program_id} onChange={on('program_id')} disabled={!form.college_id} required>
-                          <option value="">{form.college_id ? 'Select program' : 'Select a college first'}</option>{programs.map((p) => <option key={p.program_id} value={p.program_id}>{p.program_name}</option>)}</select></RegistrationField>
+                      <RegistrationField icon={GraduationCap} label="Program" required error={errors.program_id} hint={!form.college_id ? 'Select a college first.' : programsLoading ? 'Loading programs…' : undefined} htmlFor="r-program">
+                        <select id="r-program" className="select register-input" value={form.program_id} onChange={on('program_id')} disabled={!form.college_id || programsLoading || Boolean(programsError)} required>
+                          <option value="">{!form.college_id ? 'Select a college first' : programsLoading ? 'Loading programs…' : programsError ? 'Program options unavailable' : 'Select program'}</option>{programs.map((p) => <option key={p.program_id} value={p.program_id}>{p.program_name}</option>)}</select></RegistrationField>
                       <RegistrationField icon={GraduationCap} label="Year level" required error={errors.year_level} htmlFor="r-year">
                         <select id="r-year" className="select register-input" value={form.year_level} onChange={on('year_level')} required>
                           <option value="">Select year level</option>{YEAR_LEVELS.map((y) => <option key={y} value={y}>Year {y}</option>)}</select></RegistrationField>

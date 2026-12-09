@@ -137,9 +137,16 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
+  const [dataRevision, setDataRevision] = useState(0);
   const [selected, setSelected] = useState(null);
 
   const closeMenu = () => setMenuOpen(false);
+
+  useEffect(() => {
+    const refresh = () => setDataRevision((revision) => revision + 1);
+    window.addEventListener('data:refresh', refresh);
+    return () => window.removeEventListener('data:refresh', refresh);
+  }, []);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setDebouncedSearch(search.trim()), 300);
@@ -173,7 +180,7 @@ export default function Home() {
     return () => {
       active = false;
     };
-  }, [debouncedSearch, categoryId, availability, sort, page, retry]);
+  }, [debouncedSearch, categoryId, availability, sort, page, retry, dataRevision]);
 
   const filtersChanged = (setter) => (value) => {
     setPage(1);

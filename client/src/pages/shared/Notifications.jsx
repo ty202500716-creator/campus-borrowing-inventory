@@ -16,15 +16,14 @@ export default function Notifications() {
   const nav = useNavigate();
   const ui = useUi();
   const list = useList('/notifications', { unread: filters.values.unread, page: filters.page, limit: 15 });
-  const refreshCounts = () => window.dispatchEvent(new Event('counts:refresh'));
 
   const open = async (n) => {
-    if (!n.is_read) { try { await post(`/notifications/${n.notification_id}/read`); refreshCounts(); } catch { /* still navigate */ } }
+    if (!n.is_read) { try { await post(`/notifications/${n.notification_id}/read`); } catch { /* still navigate */ } }
     if (n.link_path) nav(n.link_path, /(?:request|transaction)=/.test(n.link_path) ? { state: { detailBack: true } } : undefined);
     else list.reload();
   };
   const readAll = async () => {
-    try { await post('/notifications/read-all'); ui.success('All notifications marked as read.'); refreshCounts(); list.reload(); } catch (e) { ui.error(e.message); }
+    try { await post('/notifications/read-all'); ui.success('All notifications marked as read.'); list.reload(); } catch (e) { ui.error(e.message); }
   };
 
   return (

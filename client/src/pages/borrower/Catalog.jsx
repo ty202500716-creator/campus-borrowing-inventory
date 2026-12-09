@@ -161,13 +161,13 @@ function EquipmentDetail({ equipment: e, quantity, onQuantityChange, inCart, pen
 function RequestForm({ onClose }) {
   const cart = useCart(); const ui = useUi(); const nav = useNavigate();
   const today = todayStr();
-  const [f, setF] = useState({ purpose: '', intended_borrow_date: addDays(today, 1), requested_due_date: addDays(today, 2), borrower_remarks: '' });
+  const [f, setF] = useState({ purpose: '', intended_borrow_date: addDays(today, 1), requested_due_date: addDays(today, 2) });
   const [errors, setErrors] = useState({}); const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
   const [unreturnedItems, setUnreturnedItems] = useState([]);
   const [checkingBorrowings, setCheckingBorrowings] = useState(true);
   const [borrowingsError, setBorrowingsError] = useState('');
   const on = (k) => (e) => setF({ ...f, [k]: e.target.value });
-  const hasDraft = Boolean(f.purpose.trim() || f.borrower_remarks.trim()
+  const hasDraft = Boolean(f.purpose.trim()
     || f.intended_borrow_date !== addDays(today, 1) || f.requested_due_date !== addDays(today, 2));
   useEffect(() => {
     let active = true;
@@ -268,7 +268,6 @@ function RequestForm({ onClose }) {
             <Field className="full" label="Purpose of borrowing" required error={errors.purpose} htmlFor="rq-p"><textarea id="rq-p" className="textarea" maxLength={500} value={f.purpose} onChange={on('purpose')} placeholder="e.g. Thesis defense presentation in Room 204" /></Field>
             <Field label="Intended borrowing date" required error={errors.intended_borrow_date} htmlFor="rq-b"><input id="rq-b" type="date" className="input" min={today} value={f.intended_borrow_date} onChange={on('intended_borrow_date')} /></Field>
             <Field label="Expected return date" required error={errors.requested_due_date} htmlFor="rq-d"><input id="rq-d" type="date" className="input" min={f.intended_borrow_date || today} value={f.requested_due_date} onChange={on('requested_due_date')} /></Field>
-            <Field className="full" label="Additional remarks" error={errors.borrower_remarks} htmlFor="rq-r"><textarea id="rq-r" className="textarea" maxLength={1000} value={f.borrower_remarks} onChange={on('borrower_remarks')} placeholder="Optional" /></Field>
           </div>
           <p className="small muted">Submitting a request does not reserve or reduce stock. The Admin reviews your request and records the release. You can upload before-borrowing photos after the equipment is released to you.</p>
         </form>)}

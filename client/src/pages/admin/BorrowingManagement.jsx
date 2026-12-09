@@ -43,7 +43,7 @@ export default function BorrowingManagement() {
   const tab = values.tab;
   const tabs = [{ value: 'requests', label: 'Requests' }, { value: 'active', label: 'Active Borrowings' }, { value: 'releases', label: 'Releases' }, { value: 'returns', label: 'Returns' }];
   const [tick, setTick] = useState(0);
-  const refresh = () => { setTick((t) => t + 1); window.dispatchEvent(new Event('counts:refresh')); };
+  const refresh = () => setTick((t) => t + 1);
   const openRequest = (r) => detailNavigation.open({ request: r.request_id });
   const openTx = (t) => detailNavigation.open({ transaction: t.transaction_id });
 

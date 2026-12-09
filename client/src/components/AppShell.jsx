@@ -52,12 +52,14 @@ export default function AppShell({ children }) {
     load();
     const t = setInterval(load, 10000);
     window.addEventListener('counts:refresh', load);
+    window.addEventListener('data:refresh', load);
     window.addEventListener('focus', refreshWhenVisible);
     document.addEventListener('visibilitychange', refreshWhenVisible);
     return () => {
       live = false;
       clearInterval(t);
       window.removeEventListener('counts:refresh', load);
+      window.removeEventListener('data:refresh', load);
       window.removeEventListener('focus', refreshWhenVisible);
       document.removeEventListener('visibilitychange', refreshWhenVisible);
     };
