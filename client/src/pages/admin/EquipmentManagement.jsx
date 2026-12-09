@@ -165,14 +165,6 @@ function EquipmentList({ mode, filters, page, categories, brands, onEdit }) {
     { key: 'availability', label: 'Availability', all: 'Any', options: [{ value: 'available', label: 'Available' }, { value: 'unavailable', label: 'Unavailable' }] },
   ];
 
-  const toggle = async (e, eq) => {
-    e.stopPropagation();
-    const ok = await ui.confirm({ title: eq.is_active ? 'Deactivate equipment' : 'Activate equipment', danger: eq.is_active, confirmLabel: eq.is_active ? 'Deactivate' : 'Activate',
-      message: eq.is_active ? `“${eq.equipment_name}” will be hidden from the borrower catalog. Existing borrowings are not affected.` : `“${eq.equipment_name}” will appear in the catalog again.` });
-    if (!ok) return;
-    try { const r = await post(`/equipment/${eq.equipment_id}/${eq.is_active ? 'deactivate' : 'activate'}`); ui.success(r.message); list.reload(); } catch (err) { ui.error(err.message); }
-  };
-
   const remove = async (e, eq) => {
     e.stopPropagation();
     const ok = await ui.confirm({ title: `Delete ${eq.equipment_name}?`, message: "This permanently removes the equipment and can't be undone.",
@@ -209,7 +201,6 @@ function EquipmentList({ mode, filters, page, categories, brands, onEdit }) {
     ...(!inv ? [{ key: 'actions', label: 'Actions', hideLabel: true, render: (e) => e.is_archived ? null : (
       <div className="row nowrap" style={{ justifyContent: 'flex-end' }}>
         <button className="btn btn-secondary btn-sm" onClick={(ev) => { ev.stopPropagation(); onEdit(e); }}><Pencil size={14} /> Edit</button>
-        <button className="btn btn-ghost btn-sm" onClick={(ev) => toggle(ev, e)} aria-label={e.is_active ? 'Deactivate' : 'Activate'}><Power size={14} /> {e.is_active ? 'Deactivate' : 'Activate'}</button>
         <button className="btn btn-danger-outline btn-sm" onClick={(ev) => remove(ev, e)} disabled={deletingId === e.equipment_id}><Trash2 size={14} /> Delete</button>
       </div>) }] : []),
   ];
